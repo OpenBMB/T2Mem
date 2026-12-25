@@ -62,6 +62,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-steps", type=int, default=5)
     parser.add_argument("--max-workers", type=int, default=32)
     parser.add_argument("--request-timeout", type=float, default=99999999.0)
+    if sys.platform == "win32":
+        # On Windows, Python sockets limit the timeout to signed 32-bit milliseconds.
+        # Keep the longest whole-second default it can represent; explicit values still win.
+        parser.set_defaults(request_timeout=((1 << 31) - 1) // 1000)
     parser.add_argument("--action-max-tokens", type=int, default=4096)
     parser.add_argument(
         "--reasoning-budget",
