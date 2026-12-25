@@ -196,7 +196,7 @@ Preserve model versions, dataset versions, endpoint settings, index artifacts, e
 
 ## Evaluation conventions
 
-- LoCoMo category 5 is excluded by its readers and judge.
+- LoCoMo category 5 is excluded by its readers and judge. When evaluating saved predictions with `--limit N`, the judge now takes the first N eligible rows, as the readers do. Earlier versions limited the input before excluding category 5; only bounded runs containing these rows can change. Unlimited evaluation is unchanged.
 - The LoCoMo shell and unified runners pass `--skip-errors` to the adapter, preserving the original experiment runner's exclusion of predictions with a nonempty `error`. To include failed predictions as empty responses for a separate evaluation convention, run the adapter directly without `--skip-errors` and then invoke the judge on its output. Report the chosen convention and excluded count with results.
 - LoCoMo overall `accuracy` is computed over successful judge responses. Its category accuracy includes judge-error rows in the denominator. Inspect `total_rows`, `judged_rows`, and `error_rows` before reporting results.
 - LongMemEval uses task-specific judge prompts and abstention handling. Its accuracy denominator includes submitted rows, including invalid or failed judgments; inspect those counts.

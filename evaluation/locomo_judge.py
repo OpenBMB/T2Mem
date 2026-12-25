@@ -178,11 +178,10 @@ def main() -> None:
     output_path = resolve_output_path(input_path, args.output_path)
     summary_path = resolve_summary_path(output_path, args.summary_path)
 
-    rows = load_predictions(input_path)
+    # As in inference, excluded category 5 rows do not consume the query budget.
+    rows = [r for r in load_predictions(input_path) if r["category"] != 5]
     if args.limit is not None:
         rows = rows[: max(0, args.limit)]
-    # Filter category 5
-    rows = [r for r in rows if r["category"] != 5]
 
     print(f"Input file: {input_path}")
     print(f"Output file: {output_path}")

@@ -25,7 +25,7 @@
         "resolve_output_path": "8d50c6fed7657f3e2488602531e5b8212806cbf82c86e5dd832de7e15f5cde53",
         "resolve_summary_path": "785fc8e0d8abe6be35cb3d2f6f06f13d47b9462c748aa581ce8e76db0cf29ec3",
         "require_api_config": "ac53dde81c70c44cf86ef907af978903d23ccc884ae1339a9b8813f3322e54c7",
-        "main": "2dd0c8b0e8a8b374407c6a91788517c6684db75dfba5779ac765626a3b6a7522"
+        "main": "0774b474e72fae73b38e6e028ec391d130a05f5657928c8fefca479b2fd4d06d"
       },
       "strings": {
         "DEFAULT_MODEL_NAME": "f11477bbfdd2899608adc395a552bd3ec6788862931e04554aba85c98114065e",
