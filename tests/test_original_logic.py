@@ -249,6 +249,31 @@ class RunnerDefaultsTests(unittest.TestCase):
                         self.assertNotIn("--temperature", command)
                         self.assertNotIn("--answer-max-tokens", command)
 
+    def test_locomo_reader_timeout_is_usable_on_windows(self):
+        # Load the dataset-local modules in a child process, like the real runner.
+        program = """
+import runpy, socket, sys
+from unittest.mock import patch
+reader = runpy.run_path(sys.argv[1])
+for target in ("win32", "linux"):
+    for override in ([], ["--request-timeout", "120"]):
+        argv = ["reader", "--read-mode", "full", *override]
+        with patch.object(sys, "platform", target), patch.object(sys, "argv", argv):
+            timeout = reader["parse_args"]().request_timeout
+        if override:
+            assert timeout == 120
+        elif target == "linux":
+            assert timeout == 99999999.0
+        else:
+            assert 0 < timeout <= ((1 << 31) - 1) // 1000
+            with socket.socket() as sock:
+                sock.settimeout(timeout)
+"""
+        subprocess.run(
+            [sys.executable, "-c", program, str(ROOT / "src/locomo/t2mem/t2mem_answer.py")],
+            check=True,
+        )
+
     def test_explicit_overrides_are_forwarded(self):
         from src.common.pipeline import parse_args
 
