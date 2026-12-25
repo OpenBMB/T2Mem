@@ -208,6 +208,20 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(len(row['initial_prediction_wiki_context']), 2)
                 self.run_script('run_eval.sh', dataset, pred)
 
+    def test_locomo_judge_limit_counts_eligible_predictions(self):
+        pred = self.work / 'saved.jsonl'
+        rows = [
+            {'sample_id': 'conv', 'category': category, 'question': question,
+             'answer': 'Paris', 'prediction': 'Paris'}
+            for category, question in [(5, 'excluded'), (1, 'first'), (4, 'second'), (2, 'over limit')]
+        ]
+        pred.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+        self.run_entry('locomo', '--stage', 'evaluate', '--predictions', pred, '--limit', '2')
+        output = self.work / 'eval' / 'judge_saved.jsonl'
+        judged = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertCountEqual([r['question'] for r in judged], ['first', 'second'])
+        self.assertEqual(len(self.server.requests), 2)
+
     def test_invalid_action_and_original_failed_prediction_filter(self):
         for dataset in ('locomo', 'longmemeval'):
             with self.subTest(dataset=dataset):
